@@ -10,7 +10,6 @@ const MAX_LEVEL := 10
 const LEVEL_GOALS := [18, 20, 22, 24, 26, 28, 30, 32, 34, 36]
 const LEVEL_MOVES := [24, 24, 23, 23, 22, 22, 21, 21, 20, 20]
 const LEVEL_SAVE_PATH := "user://gem_garden_save.cfg"
-const GAME_FONT: FontFile = preload("res://assets/fonts/NotoSansArabic.ttf")
 const TILE_FILES := [
 	"res://assets/tiles/ruby.svg",
 	"res://assets/tiles/sunfruit.svg",
@@ -64,12 +63,14 @@ var level_stars: Array[int] = []
 var total_stars := 0
 var spent_stars := 0
 var room_stage := 0
+var game_font: Font
 var style_panel: StyleBoxFlat
 var style_cell: StyleBoxFlat
 var style_tile: StyleBoxFlat
 
 func _ready() -> void:
 	rng.randomize()
+	game_font = load("res://assets/fonts/NotoSansArabic.ttf") as Font
 	_load_progress()
 	for path in TILE_FILES:
 		textures.append(load(path) as Texture2D)
@@ -255,8 +256,8 @@ func _random_safe_tile(x: int, y: int, row: Array, previous_rows: Array) -> int:
 	var choice := rng.randi_range(0, TILE_FILES.size() - 1)
 	var tries := 0
 	while tries < 20:
-		var makes_row := x >= 2 and row[x - 1] == choice and row[x - 2] == choice
-		var makes_column := y >= 2 and previous_rows[y - 1][x] == choice and previous_rows[y - 2][x] == choice
+		var makes_row: bool = x >= 2 and row[x - 1] == choice and row[x - 2] == choice
+		var makes_column: bool = y >= 2 and previous_rows[y - 1][x] == choice and previous_rows[y - 2][x] == choice
 		if not makes_row and not makes_column:
 			return choice
 		choice = rng.randi_range(0, TILE_FILES.size() - 1)
@@ -452,7 +453,7 @@ func _draw_room() -> void:
 	for i in range(3):
 		var rect := Rect2(78, 772 + i * 86, 564, 66)
 		var complete := i < room_stage
-		var affordable := total_stars >= costs[i]
+		var affordable: bool = total_stars >= costs[i]
 		_draw_pill(rect, Color("#286d61") if complete else Color("#d5a846") if affordable else Color("#294454"), Color("#9bf1c4") if complete or affordable else Color("#577583"))
 		var suffix := _tr("complete") if complete else ("✓" if affordable else "★ %d" % costs[i])
 		_draw_text(labels[i] + "   " + suffix, Vector2(rect.position.x + 8, rect.position.y + 42), 22, Color("#fff6d5"), rect.size.x - 16)
@@ -499,7 +500,7 @@ func _draw_round_rect(rect: Rect2, fill: Color, radius: int) -> void:
 	draw_style_box(s, rect)
 
 func _draw_text(text: String, baseline: Vector2, size: int, color: Color, width: float = -1.0, align: int = HORIZONTAL_ALIGNMENT_CENTER, bold: bool = false) -> void:
-	var font: Font = GAME_FONT
+	var font: Font = game_font if game_font != null else ThemeDB.fallback_font
 	var font_size := size + (1 if bold else 0)
 	draw_string(font, baseline, text, align, width, font_size, color)
 
