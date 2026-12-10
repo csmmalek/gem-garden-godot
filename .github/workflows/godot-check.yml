@@ -1,0 +1,23 @@
+name: Godot headless import check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot 4.7.2
+        run: |
+          curl -L --fail --retry 5 \
+            -o godot.zip \
+            'https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip'
+          unzip -q godot.zip
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+
+      - name: Import project and collect GDScript errors
+        run: |
+          ./Godot_v4.7.2-stable_linux.x86_64 --headless --editor --quit-after 1 --path .

@@ -8,7 +8,7 @@ A colorful, original match-three puzzle game built with Godot 4. It uses broad m
 2. Open `project.godot` in Godot (or import this folder from the Project Manager).
 3. Press **F6** or **F5** to play. Export builds are available through Godot's **Project → Export** menu after installing the relevant export templates.
 
-The project has no plugin or network dependency. Progress (unlocked levels, stars, language, and palace restoration) is saved locally through Godot's `user://` path.
+The project has no plugin or network dependency. Progress (unlocked levels, stars, language, and palace restoration) is saved locally through Godot's `user://` path. A GitHub Actions workflow performs a headless Godot import check on every push.
 
 ## Gameplay
 
